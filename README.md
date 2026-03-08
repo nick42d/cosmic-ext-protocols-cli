@@ -1,3 +1,7 @@
-Cosmic Ext Applet Workspaces
+Basic CLI for COSMIC protocols.
 
-Cosmic's numbered workspaces applet, with extensions.
+Do not expect the output format to be stable.
+
+Example usage:
+
+`cosmic-ext-protocols-cli applications list`

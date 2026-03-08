@@ -1,5 +1,5 @@
 [package]
-name = "cosmic-ext-applet-workspaces"
+name = "cosmic-ext-protocols-cli"
 version = "0.0.1"
 authors = ["Nick Dowsett <nick42d AT gmail.com>"]
 edition = "2024"
