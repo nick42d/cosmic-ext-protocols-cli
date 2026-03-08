@@ -3,14 +3,13 @@ use cctk::{
     sctk::{
         self,
         output::{OutputHandler, OutputState},
-        reexports::{calloop, calloop_wayland_source::WaylandSource},
         registry::{ProvidesRegistryState, RegistryState},
     },
     toplevel_info::{ToplevelInfoHandler, ToplevelInfoState},
     wayland_client::{globals::registry_queue_init, protocol::wl_output, Connection, QueueHandle},
     workspace::{WorkspaceHandler, WorkspaceState},
 };
-use clap::{command, CommandFactory, Parser, Subcommand};
+use clap::{CommandFactory, Parser, Subcommand};
 use clap_complete::{generate, Shell};
 use std::{
     os::{
@@ -19,6 +18,17 @@ use std::{
     },
     process::ExitCode,
 };
+
+#[derive(Parser, Debug)]
+#[command(author,version,about,long_about=None)]
+/// A CLI for COSMIC desktop's Wayland protocols.
+struct Arguments {
+    #[command(subcommand)]
+    command: Command,
+    /// Generate shell completions for the specified shell
+    #[arg(short, long, id = "SHELL", value_enum)]
+    generate_completions: Option<Shell>,
+}
 
 #[derive(Subcommand, Debug, Clone)]
 enum Command {
@@ -50,17 +60,6 @@ enum OutputsCommand {
 #[derive(Parser, Debug, Clone)]
 enum RegistryCommand {
     List,
-}
-
-#[derive(Parser, Debug)]
-#[command(author,version,about,long_about=None)]
-/// A CLI for COSMIC desktop's Wayland protocols.
-struct Arguments {
-    #[command(subcommand)]
-    command: Command,
-    /// Generate shell completions for the specified shell
-    #[arg(short, long, id = "SHELL", value_enum)]
-    generate_completions: Option<Shell>,
 }
 
 fn main() -> ExitCode {
@@ -122,23 +121,22 @@ pub fn get_state() -> anyhow::Result<State> {
         Connection::connect_to_env()
     }
     .context("ENV variable WAYLAND_DISPLAY is missing")?;
-    let event_loop = calloop::EventLoop::<State>::try_new().unwrap();
-    let loop_handle = event_loop.handle();
-    let (globals, event_queue) = registry_queue_init(&conn).unwrap();
+
+    let (globals, mut event_queue) = registry_queue_init(&conn).unwrap();
     let qhandle = event_queue.handle();
 
-    WaylandSource::new(conn, event_queue)
-        .insert(loop_handle)
-        .unwrap();
-
     let registry_state = RegistryState::new(&globals);
-    let state = State {
+    let mut state = State {
         // Must be before `WorkspaceState`
         output_state: OutputState::new(&globals, &qhandle),
         workspace_state: WorkspaceState::new(&registry_state, &qhandle),
         toplevel_info_state: ToplevelInfoState::new(&registry_state, &qhandle),
         registry_state,
     };
+    // from https://github.com/pop-os/cosmic-protocols/blob/main/examples/toplevel-list.rs
+    event_queue.roundtrip(&mut state)?;
+    event_queue.roundtrip(&mut state)?;
+    event_queue.roundtrip(&mut state)?;
     Ok(state)
 }
 
@@ -197,23 +195,23 @@ impl ToplevelInfoHandler for State {
     }
     fn new_toplevel(
         &mut self,
-        conn: &Connection,
-        qh: &QueueHandle<Self>,
-        toplevel: &cctk::wayland_protocols::ext::foreign_toplevel_list::v1::client::ext_foreign_toplevel_handle_v1::ExtForeignToplevelHandleV1,
+        _conn: &Connection,
+        _qh: &QueueHandle<Self>,
+        _toplevel: &cctk::wayland_protocols::ext::foreign_toplevel_list::v1::client::ext_foreign_toplevel_handle_v1::ExtForeignToplevelHandleV1,
     ) {
     }
     fn update_toplevel(
         &mut self,
-        conn: &Connection,
-        qh: &QueueHandle<Self>,
-        toplevel: &cctk::wayland_protocols::ext::foreign_toplevel_list::v1::client::ext_foreign_toplevel_handle_v1::ExtForeignToplevelHandleV1,
+        _conn: &Connection,
+        _qh: &QueueHandle<Self>,
+        _toplevel: &cctk::wayland_protocols::ext::foreign_toplevel_list::v1::client::ext_foreign_toplevel_handle_v1::ExtForeignToplevelHandleV1,
     ) {
     }
     fn toplevel_closed(
         &mut self,
-        conn: &Connection,
-        qh: &QueueHandle<Self>,
-        toplevel: &cctk::wayland_protocols::ext::foreign_toplevel_list::v1::client::ext_foreign_toplevel_handle_v1::ExtForeignToplevelHandleV1,
+        _conn: &Connection,
+        _qh: &QueueHandle<Self>,
+        _toplevel: &cctk::wayland_protocols::ext::foreign_toplevel_list::v1::client::ext_foreign_toplevel_handle_v1::ExtForeignToplevelHandleV1,
     ) {
     }
 }
