@@ -8,15 +8,17 @@ license = "GPL-3.0-only"
 [dependencies]
 anyhow = "1.0.100"
 cctk = { git = "https://github.com/pop-os/cosmic-protocols", package = "cosmic-client-toolkit", rev = "d0e95be" }
+clap = { version = "4.5.60", features = ["derive"] }
+clap_complete = "4.5.65"
 cosmic-protocols = { git = "https://github.com/pop-os/cosmic-protocols", default-features = false, features = [
     "client",
 ], rev = "d0e95be" }
-futures = "0.3"
-i18n-embed = { version = "0.16.0", features = [
-    "fluent-system",
-    "desktop-requester",
-] }
-i18n-embed-fl = "0.10"
+# futures = "0.3"
+# i18n-embed = { version = "0.16.0", features = [
+#     "fluent-system",
+#     "desktop-requester",
+# ] }
+# i18n-embed-fl = "0.10"
 libcosmic = { git = "https://github.com/pop-os/libcosmic", default-features = false, features = [
     "applet",
     "applet-token",
@@ -28,10 +30,10 @@ libcosmic = { git = "https://github.com/pop-os/libcosmic", default-features = fa
     "winit",
 ] }
 rust-embed = "8.9.0"
-tracing = "0.1"
-tracing-subscriber = { version = "0.3.22", features = ["env-filter"] }
-tracing-log = "0.2.0"
-tokio = { version = "1.49.0", features = ["full"] }
+# tracing = "0.1"
+# tracing-subscriber = { version = "0.3.22", features = ["env-filter"] }
+# tracing-log = "0.2.0"
+# tokio = { version = "1.49.0", features = ["full"] }
 
 [profile.release]
 opt-level = 3
